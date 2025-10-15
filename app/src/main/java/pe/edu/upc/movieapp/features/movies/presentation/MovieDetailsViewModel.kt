@@ -29,11 +29,12 @@ class MovieDetailViewModel @Inject constructor(
         viewModelScope.launch {
             _isLoading.value = true
             try {
-
                 val cachedMovie = MoviesViewModel.getMovieFromCache(movieId)
 
                 if (cachedMovie != null) {
-                    _movie.value = cachedMovie
+                    val favorites = repository.getAllFavorites()
+                    val isFavorite = favorites.any { it.id == movieId }
+                    _movie.value = cachedMovie.copy(isFavorite = isFavorite)
                 } else {
                     _movie.value = repository.getMovieById(movieId)
                 }

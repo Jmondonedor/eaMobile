@@ -25,7 +25,7 @@ class MovieRepositoryImpl @Inject constructor(
                     val favorites = dao.fetchAll()
                     val favoriteIds = favorites.map { it.id }.toSet()
 
-                    return@withContext response.body()!!.map { dto ->
+                    return@withContext response.body()!!.results.map { dto ->
                         dto.toDomain(isFavorite = favoriteIds.contains(dto.id))
                     }
                 }
@@ -79,6 +79,7 @@ class MovieRepositoryImpl @Inject constructor(
             dao.fetchAll().map { it.toDomain() }
         }
 }
+
 private fun MovieDto.toDomain(isFavorite: Boolean = false) = Movie(
     id = id,
     title = title,
@@ -89,6 +90,7 @@ private fun MovieDto.toDomain(isFavorite: Boolean = false) = Movie(
     director = director,
     isFavorite = isFavorite
 )
+
 private fun MovieEntity.toDomain() = Movie(
     id = id,
     title = title,
@@ -111,9 +113,9 @@ private fun Movie.toEntity() = MovieEntity(
 )
 
 private fun ReviewDto.toDomain() = Review(
-    id = id,
+    id = movieId,
     movieId = movieId,
-    user = user,
+    user = "${user.firstName} ${user.lastName}",
     rating = rating,
     comment = comment
 )

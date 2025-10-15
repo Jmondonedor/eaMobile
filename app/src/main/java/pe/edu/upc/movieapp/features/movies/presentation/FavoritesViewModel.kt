@@ -37,6 +37,10 @@ class FavoritesViewModel @Inject constructor(
             try {
                 repository.deleteFavorite(movie)
                 _favorites.value = _favorites.value.filterNot { it.id == movie.id }
+
+                // NUEVO: Actualizar el caché para que otras vistas lo reflejen
+                val updatedMovie = movie.copy(isFavorite = false)
+                MoviesViewModel.cacheMovie(updatedMovie)
             } catch (e: Exception) {
                 e.printStackTrace()
             }

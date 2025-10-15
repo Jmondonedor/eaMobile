@@ -57,6 +57,31 @@ class MoviesViewModel @Inject constructor(
         }
     }
 
+    fun refreshMoviesFromCache() {
+        viewModelScope.launch {
+            try {
+                val favorites = repository.getAllFavorites()
+                val favoriteIds = favorites.map { it.id }.toSet()
+
+                _movies.update { currentList ->
+                    currentList.map { movie ->
+                        val cachedMovie = movieCache[movie.id]
+                        val isFavorite = favoriteIds.contains(movie.id)
+
+                        if (cachedMovie != null) {
+                            // Usar el caché pero con el estado actualizado de favoritos
+                            cachedMovie.copy(isFavorite = isFavorite)
+                        } else {
+                            movie.copy(isFavorite = isFavorite)
+                        }.also { cacheMovie(it) }
+                    }
+                }
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
+        }
+    }
+
     fun toggleFavorite(movie: Movie) {
         viewModelScope.launch {
             try {
